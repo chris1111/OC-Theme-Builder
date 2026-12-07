@@ -35,3 +35,4 @@ echo "Signing (ad hoc)..."
 codesign --force --sign - "$APP"
 
 echo "Done: $APP"
+open "$BUILD" 2>/dev/null || true

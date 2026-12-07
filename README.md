@@ -2,6 +2,8 @@
 
 Native macOS app (SwiftUI, macOS 11 or later) that creates complete OpenCanopy themes for OpenCore, with content flavour icons.
 
+Project page: ➤ [OC-Theme-Builder](https://chris1111.github.io/OC-Theme-Builder/) with full explanations in pictures.
+
 Everything is drawn by the app itself (Core Graphics): no SVG, no external tools.
 
 ## Features
@@ -19,11 +21,13 @@ Everything is drawn by the app itself (Core Graphics): no SVG, no external tools
 
 ## Build
 
+# universal app (arm64 + x86_64), macOS 11 or later
 ```
-./Build.tool
+git clone https://github.com/chris1111/OC-Theme-Builder.git && cd $HOME/OC-Theme-Builder && ./Build.tool
 ```
+# → build/OC-Theme-Builder.app
 
-Double-click `Build.tool` in the Finder (it opens in Terminal), or run it from Terminal. The app is created in `build/OC-Theme-Builder.app` (universal arm64 + x86_64, ad hoc signed).
+Anytime you can Double-click `Build.tool` in the Finder (it opens in Terminal), or run it from Terminal. The app is created in `build/OC-Theme-Builder.app` (universal arm64 + x86_64, ad hoc signed).
 
 ## Generated files
 
