@@ -1,0 +1,68 @@
+name: Build
+
+# Every commit pushed to main rebuilds the app and recreates the release
+# V<CFBundleShortVersionString> (from Info.plist) on the new commit.
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build OC-Theme-Builder.app
+        run: |
+          chmod +x Build.tool
+          ./Build.tool
+
+      - name: Package
+        id: pkg
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Info.plist)
+          echo "tag=V$VERSION" >> "$GITHUB_OUTPUT"
+          ditto -c -k --sequesterRsrc --keepParent build/OC-Theme-Builder.app build/OC-Theme-Builder.zip
+          lipo -archs build/OC-Theme-Builder.app/Contents/MacOS/OCThemeBuilder
+
+      - name: Release notes
+        run: |
+          cat > notes.md <<'EOF'
+          ## OC-Theme-Builder
+
+          Native macOS app that creates complete OpenCanopy themes for OpenCore, with content flavour icons.
+
+          - Universal app (Apple silicon + Intel), macOS 11 or later
+          - Live preview, style, colours, fonts, flavours, custom icons and backgrounds up to 8K
+          - Build writes `<Pack>/<Name>/` with the ICNS files OpenCanopy reads (ic07 + ic13)
+          - 27 interface languages
+
+          ### Install
+          Unzip `OC-Theme-Builder.zip` and move `OC-Theme-Builder.app` to Applications.
+          The app is ad hoc signed: the first time, right-click the app and choose Open.
+          EOF
+          echo "" >> notes.md
+          echo "Built from commit ${GITHUB_SHA::7}." >> notes.md
+
+      - name: Recreate release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pkg.outputs.tag }}
+        run: |
+          # Remove the previous release and its tag, if any
+          gh release delete "$TAG" --cleanup-tag --yes || true
+          git push origin ":refs/tags/$TAG" || true
+          # Create it again on this commit
+          gh release create "$TAG" build/OC-Theme-Builder.zip \
+            --title "OC-Theme-Builder $TAG" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA"
